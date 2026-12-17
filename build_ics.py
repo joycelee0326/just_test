@@ -4,7 +4,7 @@
 用法：python3 build_ics.py items.jsonl routines.jsonl calendar.ics
 
 每一行是 db_list 輸出的一筆：{"id": ..., "data": {...}}
-- items：有日期的事項都會放進去（已完成的「任務」除外）
+- items：只輸出有日期的行程；待辦與截止日保留在私人清單，不放進訂閱。
 - routines：只放 agenda=true 的（會出現在「今天」的那些，例如上課、教學）；
   練琴、通勤這種自己規劃的時間不放
 """
@@ -103,12 +103,10 @@ def time_range(d, start, end):
 def item_event(it, stamp):
     if not it.get("date") or not it.get("title"):
         return None
-    if it.get("done") and it.get("kind") != "sched":
+    if it.get("kind") == "task" or (it.get("done") and it.get("kind") != "sched"):
         return None
     d = pd(it["date"])
     title = it["title"]
-    if it.get("kind") == "task":
-        title = "截止：" + title
     lines = ["BEGIN:VEVENT", f"UID:item-{it['id']}@joyce-errands", f"DTSTAMP:{stamp}",
              f"SUMMARY:{esc(title)}"]
     if it.get("time"):
