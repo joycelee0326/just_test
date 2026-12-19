@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>116年1月 班表統計（AI測試版）</title>
+<style>
+  :root {
+    --color-fg:#1f1e1d; --color-fg-muted:#6b6a68; --color-bg:#faf9f5; --color-panel:#ffffff; --color-border-line:#e5e3dc;
+    --color-ok:#2e7d4f; --color-warn:#b7791f; --color-bad:#c2410c;
+    --c-v:#3b6fd4; --c-l:#d98a2b;
+    --cds-chart-reference:#8a8883; --cds-text-secondary:#6b6a68;
+    --cds-surface-popover:#ffffff; --cds-border:#e5e3dc; --cds-shadow-popover:0 4px 14px rgba(0,0,0,.12);
+    --font-anthropic-sans: system-ui, -apple-system, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    --font-anthropic-serif: Georgia, "Noto Serif TC", "PMingLiU", serif;
+    --cds-font-size-caption:12px; --cds-font-size-body:15px; --cds-font-size-heading:18px; --cds-font-size-title:28px;
+    --cds-font-weight-medium:600;
+    --cds-gap-xs:4px; --cds-gap-sm:8px; --cds-gap-md:12px; --cds-gap-lg:20px;
+    --cds-pad-sm:8px; --cds-pad-md:12px; --cds-pad-lg:20px; --cds-radius:10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --color-fg:#ecebe7; --color-fg-muted:#a3a19c; --color-bg:#1c1b19; --color-panel:#262522; --color-border-line:#3a3935;
+      --c-v:#6f9bf0; --c-l:#e8a552; --cds-surface-popover:#2e2d2a; --cds-border:#3a3935; --cds-text-secondary:#a3a19c; --color-bad:#f28c5c; }
+  }
+  html, body { margin:0; background:var(--color-bg); }
+  .wrap { max-width:1100px; margin:0 auto; padding:24px 16px 48px; }
+  .dash-select { font:inherit; font-size:14px; padding:4px 8px; border:1px solid var(--color-border-line); border-radius:6px; background-color:var(--color-panel); color:var(--color-fg); }
+  .ss-foot { font-size:12px; color:var(--color-fg-muted); margin-top:16px; }
+</style>
+<style>
+  .ss { display: flex; flex-direction: column; gap: var(--cds-gap-lg); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+  .ss-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0 0 var(--cds-gap-sm); }
+  .ss-lede { margin: 0; font-size: var(--cds-font-size-body); color: var(--color-fg-muted); min-height: 1.5em; }
+  .ss-lede b { color: var(--color-fg); font-variant-numeric: tabular-nums; }
+  .ss-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+  .ss-card h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .ss-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--cds-gap-sm); margin-bottom: var(--cds-gap-md); }
+  .ss-pick { display: flex; align-items: center; gap: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .ss-sub, .ss-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0 var(--cds-gap-md); }
+  .ss-note { margin: var(--cds-gap-sm) 0 0; }
+  .ss-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: var(--cds-gap-sm); margin-bottom: var(--cds-gap-md); min-height: 64px; }
+  .ss-stat { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); }
+  .ss-num { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .ss-lbl { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .ss-cal { min-height: 320px; }
+  .ss-calgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .ss-dow { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); text-align: center; padding-bottom: 2px; }
+  .ss-day { border: 1px solid var(--color-border-line); border-radius: 6px; min-height: 64px; padding: 4px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .ss-day.ss-blank { border: none; }
+  .ss-dnum { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+  .ss-day.ss-wkend .ss-dnum { color: var(--color-bad); }
+  .ss-chip { border-radius: 4px; padding: 2px 4px; font-size: 11px; line-height: 1.3; font-variant-numeric: tabular-nums; border-left: 3px solid; overflow-wrap: anywhere; }
+  .ss-chip i { font-style: normal; font-weight: var(--cds-font-weight-medium); margin-right: 2px; }
+  .ss-offtxt { font-size: 12px; color: var(--color-fg-muted); }
+  .ss-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-md) 0 0; }
+  .ss-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .ss-sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .ss-chart { position: relative; min-height: 280px; }
+  .ss-chart svg { display: block; width: 100%; }
+  .ss-chart text { font-size: 12px; fill: var(--cds-text-secondary); }
+  .ss-chart .ss-val { fill: var(--color-fg); font-variant-numeric: tabular-nums; }
+  .ss-chart .ss-bar { cursor: pointer; }
+  .ss-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: 6px; padding: 6px 8px; font-size: 12px; white-space: nowrap; z-index: 5; }
+  .ss-tablewrap { overflow-x: auto; }
+  .ss-table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-body); font-variant-numeric: tabular-nums; }
+  .ss-table th, .ss-table td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .ss-table th:nth-child(-n+3), .ss-table td:nth-child(-n+3) { text-align: left; }
+  .ss-table th { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+  .ss-table tr.ss-sel td { background: color-mix(in srgb, var(--color-fg) 6%, transparent); }
+  .ss-gridwrap { position: relative; overflow-x: auto; min-height: 300px; }
+  .ss-mgrid { display: grid; grid-template-columns: 64px repeat(31, minmax(28px, 1fr)); min-width: 1000px; font-size: 12px; }
+  .ss-mgrid > div { border-bottom: 1px solid var(--color-border-line); text-align: center; padding: 4px 0; min-height: 22px; }
+  .ss-mh { color: var(--color-fg-muted); font-size: 11px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+  .ss-mh.ss-wk, .ss-mc.ss-wk { background: color-mix(in srgb, var(--color-fg) 4%, transparent); }
+  .ss-mn { position: sticky; left: 0; background: var(--color-panel); z-index: 1; text-align: left !important; }
+  .ss-mn button { all: unset; cursor: pointer; padding: 0 6px; border-radius: 4px; }
+  .ss-mn button:focus-visible { outline: 2px solid var(--color-fg); }
+  .ss-mn.ss-on button { font-weight: var(--cds-font-weight-medium); text-decoration: underline; }
+  .ss-mc { cursor: default; }
+  .ss-mc.ss-off { color: var(--color-fg-muted); font-size: 11px; }
+  .ss-row-on { box-shadow: inset 0 2px 0 var(--color-fg), inset 0 -2px 0 var(--color-fg); }
+  .ss-sep { grid-column: 1 / -1; padding: 6px 0 2px !important; text-align: left !important; font-size: 11px; color: var(--color-fg-muted); border-bottom: none !important; min-height: 0 !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="ss">
+  <header id="top">
+    <h1 class="ss-title">116年1月 班表統計（AI測試版）</h1>
+    <p class="ss-lede dash-skeleton" data-draw="lede">—</p>
+  </header>
+
+  <section id="person" class="ss-card" data-embeddable>
+    <div class="ss-head">
+      <h2>個人班表</h2>
+      <label class="ss-pick">選擇人員
+        <select class="dash-select" id="ss-person" aria-label="選擇人員">
+          <optgroup label="正職">
+            <option value="連">連</option>
+            <option value="晨">晨</option>
+            <option value="瑤">瑤</option>
+          </optgroup>
+          <optgroup label="PT">
+            <option value="捷">捷</option>
+            <option value="晏">晏</option>
+            <option value="沐">沐</option>
+            <option value="卉">卉</option>
+            <option value="玲">玲</option>
+            <option value="奕">奕</option>
+          </optgroup>
+        </select>
+      </label>
+    </div>
+    <div class="ss-stats dash-skeleton" data-draw="pstats" data-source="summary"></div>
+    <div class="ss-cal dash-skeleton" data-draw="pcal" data-source="shifts"></div>
+    <p class="ss-legend">
+      <span><i class="ss-sw" data-draw="swv"></i>V　VIP活動中心</span>
+      <span><i class="ss-sw" data-draw="swl"></i>L　圖書館</span>
+      <span>日期紅字＝週末</span>
+    </p>
+  </section>
+
+  <section id="hours" class="ss-card" data-embeddable>
+    <h2>每人本月時數</h2>
+    <p class="ss-sub">虛線是正職基本時數 <span data-draw="base">—</span> 小時（20 個工作日 × 8 小時）。點長條可切換個人班表。</p>
+    <div class="ss-chart dash-skeleton" data-draw="bars" data-source="summary" role="img" aria-label="每人本月時數長條圖"></div>
+  </section>
+
+  <section id="month" class="ss-card" data-embeddable>
+    <h2>全月排班一覽</h2>
+    <p class="ss-sub">代號：早 10:00–18:30、晚 13:00–21:30、日 週日 9:30/10:00–18:00、夜 18:30–21:30、上 10:00–13:00 或 14:00、午 14:00–21:30。滑過格子看完整時間，點人名切換個人班表。</p>
+    <div class="ss-gridwrap dash-skeleton" data-draw="grid" data-source="shifts"></div>
+  </section>
+</div>
+
+<p class="ss-foot">此為 AI 依排班規則產生的測試班表，非正式班表。</p>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>window.SHIFTS = [{"date": "2027-01-01", "day": "1", "weekday": "五", "person": "連", "role": "正職", "location": "V", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-01", "day": "1", "weekday": "五", "person": "晨", "role": "正職", "location": "V", "shift": null, "status": "休", "hours": "0"}, {"date": "2027-01-01", "day": "1", "weekday": "五", "person": "瑤", "role": "正職", "location": "L", "shift": null, "status": "休", "hours": "0"}, {"date": "2027-01-01", "day": "1", "weekday": "五", "person": "玲", "role": "PT", "location": "L", "shift": "10-14", "status": "上班", "hours": "4.0"}, {"date": "2027-01-01", "day": "1", "weekday": "五", "person": "晏", "role": "PT", "location": "L", "shift": "14-21.5", "status": "上班", "hours": "7.0"}, {"date": "2027-01-01", "day": "1", "weekday": "五", "person": "卉", "role": "PT", "location": "V", "shift": "18.5-21.5", "status": "上班", "hours": "3.0"}, {"date": "2027-01-02", "day": "2", "weekday": "六", "person": "連", "role": "正職", "location": "V", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-02", "day": "2", "weekday": "六", "person": "晨", "role": "正職", "location": "V", "shift": null, "status": "例", "hours": "0"}, {"date": "2027-01-02", "day": "2", "weekday": "六", "person": "瑤", "role": "正職", "location": "L", "shift": null, "status": "例", "hours": "0"}, {"date": "2027-01-02", "day": "2", "weekday": "六", "person": "捷", "role": "PT", "location": "L", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-02", "day": "2", "weekday": "六", "person": "晏", "role": "PT", "location": "L", "shift": "18.5-21.5", "status": "上班", "hours": "3.0"}, {"date": "2027-01-02", "day": "2", "weekday": "六", "person": "卉", "role": "PT", "location": "V", "shift": "18.5-21.5", "status": "上班", "hours": "3.0"}, {"date": "2027-01-03", "day": "3", "weekday": "日", "person": "連", "role": "正職", "location": "V", "shift": null, "status": "例", "hours": "0"}, {"date": "2027-01-03", "day": "3", "weekday": "日", "person": "晨", "role": "正職", "location": "V", "shift": "9.5-18", "status": "上班", "hours": "8.0"}, {"date": "2027-01-03", "day": "3", "weekday": "日", "person": "瑤", "role": "正職", "location": "L", "shift": "9.5-18", "status": "上班", "hours": "8.0"}, {"date": "2027-01-04", "day": "4", "weekday": "一", "person": "連", "role": "正職", "location": "V", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-04", "day": "4", "weekday": "一", "person": "晨", "role": "正職", "location": "V", "shift": "13-21.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-04", "day": "4", "weekday": "一", "person": "瑤", "role": "正職", "location": "L", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-04", "day": "4", "weekday": "一", "person": "奕", "role": "PT", "location": "L", "shift": "18.5-21.5", "status": "上班", "hours": "3.0"}, {"date": "2027-01-05", "day": "5", "weekday": "二", "person": "連", "role": "正職", "location": "V", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-05", "day": "5", "weekday": "二", "person": "晨", "role": "正職", "location": "V", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-05", "day": "5", "weekday": "二", "person": "瑤", "role": "正職", "location": "L", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-05", "day": "5", "weekday": "二", "person": "晏", "role": "PT", "location": "L", "shift": "18.5-21.5", "status": "上班", "hours": "3.0"}, {"date": "2027-01-05", "day": "5", "weekday": "二", "person": "捷", "role": "PT", "location": "V", "shift": "18.5-21.5", "status": "上班", "hours": "3.0"}, {"date": "2027-01-06", "day": "6", "weekday": "三", "person": "連", "role": "正職", "location": "V", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-06", "day": "6", "weekday": "三", "person": "晨", "role": "正職", "location": "V", "shift": "13-21.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-06", "day": "6", "weekday": "三", "person": "瑤", "role": "正職", "location": "L", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-06", "day": "6", "weekday": "三", "person": "晏", "role": "PT", "location": "L", "shift": "18.5-21.5", "status": "上班", "hours": "3.0"}, {"date": "2027-01-07", "day": "7", "weekday": "四", "person": "連", "role": "正職", "location": "V", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-07", "day": "7", "weekday": "四", "person": "晨", "role": "正職", "location": "V", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-07", "day": "7", "weekday": "四", "person": "瑤", "role": "正職", "location": "L", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-07", "day": "7", "weekday": "四", "person": "晏", "role": "PT", "location": "L", "shift": "18.5-21.5", "status": "上班", "hours": "3.0"}, {"date": "2027-01-07", "day": "7", "weekday": "四", "person": "捷", "role": "PT", "location": "V", "shift": "18.5-21.5", "status": "上班", "hours": "3.0"}, {"date": "2027-01-08", "day": "8", "weekday": "五", "person": "連", "role": "正職", "location": "V", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-08", "day": "8", "weekday": "五", "person": "晨", "role": "正職", "location": "V", "shift": null, "status": "休", "hours": "0"}, {"date": "2027-01-08", "day": "8", "weekday": "五", "person": "瑤", "role": "正職", "location": "L", "shift": null, "status": "休", "hours": "0"}, {"date": "2027-01-08", "day": "8", "weekday": "五", "person": "晏", "role": "PT", "location": "L", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-08", "day": "8", "weekday": "五", "person": "捷", "role": "PT", "location": "L", "shift": "18.5-21.5", "status": "上班", "hours": "3.0"}, {"date": "2027-01-08", "day": "8", "weekday": "五", "person": "卉", "role": "PT", "location": "V", "shift": "18.5-21.5", "status": "上班", "hours": "3.0"}, {"date": "2027-01-09", "day": "9", "weekday": "六", "person": "連", "role": "正職", "location": "V", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-09", "day": "9", "weekday": "六", "person": "晨", "role": "正職", "location": "V", "shift": null, "status": "例", "hours": "0"}, {"date": "2027-01-09", "day": "9", "weekday": "六", "person": "瑤", "role": "正職", "location": "L", "shift": null, "status": "例", "hours": "0"}, {"date": "2027-01-09", "day": "9", "weekday": "六", "person": "沐", "role": "PT", "location": "L", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-09", "day": "9", "weekday": "六", "person": "捷", "role": "PT", "location": "L", "shift": "18.5-21.5", "status": "上班", "hours": "3.0"}, {"date": "2027-01-09", "day": "9", "weekday": "六", "person": "卉", "role": "PT", "location": "V", "shift": "18.5-21.5", "status": "上班", "hours": "3.0"}, {"date": "2027-01-10", "day": "10", "weekday": "日", "person": "連", "role": "正職", "location": "V", "shift": null, "status": "例", "hours": "0"}, {"date": "2027-01-10", "day": "10", "weekday": "日", "person": "晨", "role": "正職", "location": "V", "shift": "9.5-18", "status": "上班", "hours": "8.0"}, {"date": "2027-01-10", "day": "10", "weekday": "日", "person": "瑤", "role": "正職", "location": "L", "shift": "9.5-18", "status": "上班", "hours": "8.0"}, {"date": "2027-01-11", "day": "11", "weekday": "一", "person": "連", "role": "正職", "location": "V", "shift": null, "status": "休", "hours": "0"}, {"date": "2027-01-11", "day": "11", "weekday": "一", "person": "晨", "role": "正職", "location": "V", "shift": "13-21.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-11", "day": "11", "weekday": "一", "person": "瑤", "role": "正職", "location": "L", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-11", "day": "11", "weekday": "一", "person": "奕", "role": "PT", "location": "L", "shift": "18.5-21.5", "status": "上班", "hours": "3.0"}, {"date": "2027-01-11", "day": "11", "weekday": "一", "person": "卉", "role": "PT", "location": "V", "shift": "10-13", "status": "上班", "hours": "3.0"}, {"date": "2027-01-12", "day": "12", "weekday": "二", "person": "連", "role": "正職", "location": "V", "shift": "13-21.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-12", "day": "12", "weekday": "二", "person": "晨", "role": "正職", "location": "V", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-12", "day": "12", "weekday": "二", "person": "瑤", "role": "正職", "location": "L", "shift": "13-21.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-12", "day": "12", "weekday": "二", "person": "玲", "role": "PT", "location": "L", "shift": "10-13", "status": "上班", "hours": "3.0"}, {"date": "2027-01-13", "day": "13", "weekday": "三", "person": "連", "role": "正職", "location": "V", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-13", "day": "13", "weekday": "三", "person": "晨", "role": "正職", "location": "V", "shift": "13-21.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-13", "day": "13", "weekday": "三", "person": "瑤", "role": "正職", "location": "L", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-13", "day": "13", "weekday": "三", "person": "晏", "role": "PT", "location": "L", "shift": "18.5-21.5", "status": "上班", "hours": "3.0"}, {"date": "2027-01-14", "day": "14", "weekday": "四", "person": "連", "role": "正職", "location": "V", "shift": null, "status": "休", "hours": "0"}, {"date": "2027-01-14", "day": "14", "weekday": "四", "person": "晨", "role": "正職", "location": "V", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-14", "day": "14", "weekday": "四", "person": "瑤", "role": "正職", "location": "L", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-14", "day": "14", "weekday": "四", "person": "沐", "role": "PT", "location": "L", "shift": "18.5-21.5", "status": "上班", "hours": "3.0"}, {"date": "2027-01-14", "day": "14", "weekday": "四", "person": "捷", "role": "PT", "location": "V", "shift": "18.5-21.5", "status": "上班", "hours": "3.0"}, {"date": "2027-01-15", "day": "15", "weekday": "五", "person": "連", "role": "正職", "location": "V", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-15", "day": "15", "weekday": "五", "person": "晨", "role": "正職", "location": "V", "shift": null, "status": "休", "hours": "0"}, {"date": "2027-01-15", "day": "15", "weekday": "五", "person": "瑤", "role": "正職", "location": "L", "shift": null, "status": "休", "hours": "0"}, {"date": "2027-01-15", "day": "15", "weekday": "五", "person": "玲", "role": "PT", "location": "L", "shift": "10-14", "status": "上班", "hours": "4.0"}, {"date": "2027-01-15", "day": "15", "weekday": "五", "person": "晏", "role": "PT", "location": "L", "shift": "14-21.5", "status": "上班", "hours": "7.0"}, {"date": "2027-01-15", "day": "15", "weekday": "五", "person": "卉", "role": "PT", "location": "V", "shift": "18.5-21.5", "status": "上班", "hours": "3.0"}, {"date": "2027-01-16", "day": "16", "weekday": "六", "person": "連", "role": "正職", "location": "V", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-16", "day": "16", "weekday": "六", "person": "晨", "role": "正職", "location": "V", "shift": null, "status": "休", "hours": "0"}, {"date": "2027-01-16", "day": "16", "weekday": "六", "person": "瑤", "role": "正職", "location": "L", "shift": null, "status": "例", "hours": "0"}, {"date": "2027-01-16", "day": "16", "weekday": "六", "person": "捷", "role": "PT", "location": "L", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-16", "day": "16", "weekday": "六", "person": "沐", "role": "PT", "location": "L", "shift": "18.5-21.5", "status": "上班", "hours": "3.0"}, {"date": "2027-01-16", "day": "16", "weekday": "六", "person": "卉", "role": "PT", "location": "V", "shift": "18.5-21.5", "status": "上班", "hours": "3.0"}, {"date": "2027-01-17", "day": "17", "weekday": "日", "person": "連", "role": "正職", "location": "V", "shift": null, "status": "例", "hours": "0"}, {"date": "2027-01-17", "day": "17", "weekday": "日", "person": "晨", "role": "正職", "location": "V", "shift": null, "status": "例", "hours": "0"}, {"date": "2027-01-17", "day": "17", "weekday": "日", "person": "瑤", "role": "正職", "location": "L", "shift": "9.5-18", "status": "上班", "hours": "8.0"}, {"date": "2027-01-17", "day": "17", "weekday": "日", "person": "卉", "role": "PT", "location": "V", "shift": "10-18", "status": "上班", "hours": "7.5"}, {"date": "2027-01-18", "day": "18", "weekday": "一", "person": "連", "role": "正職", "location": "V", "shift": null, "status": "休", "hours": "0"}, {"date": "2027-01-18", "day": "18", "weekday": "一", "person": "晨", "role": "正職", "location": "V", "shift": "13-21.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-18", "day": "18", "weekday": "一", "person": "瑤", "role": "正職", "location": "L", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-18", "day": "18", "weekday": "一", "person": "奕", "role": "PT", "location": "L", "shift": "18.5-21.5", "status": "上班", "hours": "3.0"}, {"date": "2027-01-18", "day": "18", "weekday": "一", "person": "捷", "role": "PT", "location": "V", "shift": "10-13", "status": "上班", "hours": "3.0"}, {"date": "2027-01-19", "day": "19", "weekday": "二", "person": "連", "role": "正職", "location": "V", "shift": "13-21.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-19", "day": "19", "weekday": "二", "person": "晨", "role": "正職", "location": "V", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-19", "day": "19", "weekday": "二", "person": "瑤", "role": "正職", "location": "L", "shift": "13-21.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-19", "day": "19", "weekday": "二", "person": "玲", "role": "PT", "location": "L", "shift": "10-13", "status": "上班", "hours": "3.0"}, {"date": "2027-01-20", "day": "20", "weekday": "三", "person": "連", "role": "正職", "location": "V", "shift": null, "status": "休", "hours": "0"}, {"date": "2027-01-20", "day": "20", "weekday": "三", "person": "晨", "role": "正職", "location": "V", "shift": "13-21.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-20", "day": "20", "weekday": "三", "person": "瑤", "role": "正職", "location": "L", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-20", "day": "20", "weekday": "三", "person": "晏", "role": "PT", "location": "L", "shift": "18.5-21.5", "status": "上班", "hours": "3.0"}, {"date": "2027-01-20", "day": "20", "weekday": "三", "person": "捷", "role": "PT", "location": "V", "shift": "10-13", "status": "上班", "hours": "3.0"}, {"date": "2027-01-21", "day": "21", "weekday": "四", "person": "連", "role": "正職", "location": "V", "shift": "13-21.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-21", "day": "21", "weekday": "四", "person": "晨", "role": "正職", "location": "V", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-21", "day": "21", "weekday": "四", "person": "瑤", "role": "正職", "location": "L", "shift": null, "status": "休", "hours": "0"}, {"date": "2027-01-21", "day": "21", "weekday": "四", "person": "晏", "role": "PT", "location": "L", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-21", "day": "21", "weekday": "四", "person": "沐", "role": "PT", "location": "L", "shift": "18.5-21.5", "status": "上班", "hours": "3.0"}, {"date": "2027-01-22", "day": "22", "weekday": "五", "person": "連", "role": "正職", "location": "V", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-22", "day": "22", "weekday": "五", "person": "晨", "role": "正職", "location": "V", "shift": null, "status": "休", "hours": "0"}, {"date": "2027-01-22", "day": "22", "weekday": "五", "person": "瑤", "role": "正職", "location": "L", "shift": null, "status": "休", "hours": "0"}, {"date": "2027-01-22", "day": "22", "weekday": "五", "person": "玲", "role": "PT", "location": "L", "shift": "10-14", "status": "上班", "hours": "4.0"}, {"date": "2027-01-22", "day": "22", "weekday": "五", "person": "沐", "role": "PT", "location": "L", "shift": "14-21.5", "status": "上班", "hours": "7.0"}, {"date": "2027-01-22", "day": "22", "weekday": "五", "person": "捷", "role": "PT", "location": "V", "shift": "18.5-21.5", "status": "上班", "hours": "3.0"}, {"date": "2027-01-23", "day": "23", "weekday": "六", "person": "連", "role": "正職", "location": "V", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-23", "day": "23", "weekday": "六", "person": "晨", "role": "正職", "location": "V", "shift": null, "status": "例", "hours": "0"}, {"date": "2027-01-23", "day": "23", "weekday": "六", "person": "瑤", "role": "正職", "location": "L", "shift": null, "status": "例", "hours": "0"}, {"date": "2027-01-23", "day": "23", "weekday": "六", "person": "沐", "role": "PT", "location": "L", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-23", "day": "23", "weekday": "六", "person": "捷", "role": "PT", "location": "L", "shift": "18.5-21.5", "status": "上班", "hours": "3.0"}, {"date": "2027-01-23", "day": "23", "weekday": "六", "person": "卉", "role": "PT", "location": "V", "shift": "18.5-21.5", "status": "上班", "hours": "3.0"}, {"date": "2027-01-24", "day": "24", "weekday": "日", "person": "連", "role": "正職", "location": "V", "shift": null, "status": "例", "hours": "0"}, {"date": "2027-01-24", "day": "24", "weekday": "日", "person": "晨", "role": "正職", "location": "V", "shift": "9.5-18", "status": "上班", "hours": "8.0"}, {"date": "2027-01-24", "day": "24", "weekday": "日", "person": "瑤", "role": "正職", "location": "L", "shift": "9.5-18", "status": "上班", "hours": "8.0"}, {"date": "2027-01-25", "day": "25", "weekday": "一", "person": "連", "role": "正職", "location": "V", "shift": null, "status": "休", "hours": "0"}, {"date": "2027-01-25", "day": "25", "weekday": "一", "person": "晨", "role": "正職", "location": "V", "shift": "13-21.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-25", "day": "25", "weekday": "一", "person": "瑤", "role": "正職", "location": "L", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-25", "day": "25", "weekday": "一", "person": "奕", "role": "PT", "location": "L", "shift": "18.5-21.5", "status": "上班", "hours": "3.0"}, {"date": "2027-01-25", "day": "25", "weekday": "一", "person": "卉", "role": "PT", "location": "V", "shift": "10-13", "status": "上班", "hours": "3.0"}, {"date": "2027-01-26", "day": "26", "weekday": "二", "person": "連", "role": "正職", "location": "V", "shift": null, "status": "休", "hours": "0"}, {"date": "2027-01-26", "day": "26", "weekday": "二", "person": "晨", "role": "正職", "location": "V", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-26", "day": "26", "weekday": "二", "person": "瑤", "role": "正職", "location": "L", "shift": "13-21.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-26", "day": "26", "weekday": "二", "person": "玲", "role": "PT", "location": "L", "shift": "10-13", "status": "上班", "hours": "3.0"}, {"date": "2027-01-26", "day": "26", "weekday": "二", "person": "捷", "role": "PT", "location": "V", "shift": "18.5-21.5", "status": "上班", "hours": "3.0"}, {"date": "2027-01-27", "day": "27", "weekday": "三", "person": "連", "role": "正職", "location": "V", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-27", "day": "27", "weekday": "三", "person": "晨", "role": "正職", "location": "V", "shift": "13-21.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-27", "day": "27", "weekday": "三", "person": "瑤", "role": "正職", "location": "L", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-27", "day": "27", "weekday": "三", "person": "晏", "role": "PT", "location": "L", "shift": "18.5-21.5", "status": "上班", "hours": "3.0"}, {"date": "2027-01-28", "day": "28", "weekday": "四", "person": "連", "role": "正職", "location": "V", "shift": "13-21.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-28", "day": "28", "weekday": "四", "person": "晨", "role": "正職", "location": "V", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-28", "day": "28", "weekday": "四", "person": "瑤", "role": "正職", "location": "L", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-28", "day": "28", "weekday": "四", "person": "沐", "role": "PT", "location": "L", "shift": "18.5-21.5", "status": "上班", "hours": "3.0"}, {"date": "2027-01-29", "day": "29", "weekday": "五", "person": "連", "role": "正職", "location": "V", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-29", "day": "29", "weekday": "五", "person": "晨", "role": "正職", "location": "V", "shift": null, "status": "休", "hours": "0"}, {"date": "2027-01-29", "day": "29", "weekday": "五", "person": "瑤", "role": "正職", "location": "L", "shift": null, "status": "休", "hours": "0"}, {"date": "2027-01-29", "day": "29", "weekday": "五", "person": "玲", "role": "PT", "location": "L", "shift": "10-14", "status": "上班", "hours": "4.0"}, {"date": "2027-01-29", "day": "29", "weekday": "五", "person": "晏", "role": "PT", "location": "L", "shift": "14-21.5", "status": "上班", "hours": "7.0"}, {"date": "2027-01-29", "day": "29", "weekday": "五", "person": "卉", "role": "PT", "location": "V", "shift": "18.5-21.5", "status": "上班", "hours": "3.0"}, {"date": "2027-01-30", "day": "30", "weekday": "六", "person": "連", "role": "正職", "location": "V", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-30", "day": "30", "weekday": "六", "person": "晨", "role": "正職", "location": "V", "shift": null, "status": "例", "hours": "0"}, {"date": "2027-01-30", "day": "30", "weekday": "六", "person": "瑤", "role": "正職", "location": "L", "shift": null, "status": "例", "hours": "0"}, {"date": "2027-01-30", "day": "30", "weekday": "六", "person": "捷", "role": "PT", "location": "L", "shift": "10-18.5", "status": "上班", "hours": "8.0"}, {"date": "2027-01-30", "day": "30", "weekday": "六", "person": "沐", "role": "PT", "location": "L", "shift": "18.5-21.5", "status": "上班", "hours": "3.0"}, {"date": "2027-01-30", "day": "30", "weekday": "六", "person": "卉", "role": "PT", "location": "V", "shift": "18.5-21.5", "status": "上班", "hours": "3.0"}, {"date": "2027-01-31", "day": "31", "weekday": "日", "person": "連", "role": "正職", "location": "V", "shift": null, "status": "例", "hours": "0"}, {"date": "2027-01-31", "day": "31", "weekday": "日", "person": "晨", "role": "正職", "location": "V", "shift": "9.5-18", "status": "上班", "hours": "8.0"}, {"date": "2027-01-31", "day": "31", "weekday": "日", "person": "瑤", "role": "正職", "location": "L", "shift": "9.5-18", "status": "上班", "hours": "8.0"}];</script>
+<script>
+// 獨立網頁版：資料直接內嵌，提供原本統計頁用到的 dash 介面
+(function () {
+  const store = { shifts: { status: 'ok', data: window.SHIFTS } };
+  const calcs = {}, draws = {};
+  window.dash = {
+    colors: ['var(--c-v)', 'var(--c-l)'],
+    calc(id, o) { calcs[id] = o; },
+    data(id) {
+      if (store[id]) return store[id];
+      const c = calcs[id];
+      if (!c) return { status: 'missing', data: [] };
+      return (store[id] = { status: 'ok', data: c.fn(...c.inputs.map((i) => dash.data(i).data)) });
+    },
+    draw(name, fn) {
+      if (fn) { draws[name] = fn; return; }
+      document.querySelectorAll('[data-draw="' + name + '"]').forEach((el) => draws[name] && draws[name](el));
+    },
+    runAll() { Object.keys(draws).forEach((n) => dash.draw(n)); },
+  };
+})();
+</script>
+<script>
+  // 正職基本時數：20 個工作日 × 8 小時（使用者提供）
+  window.SS_BASE = 160;
+  window.ssPerson = '連';
+
+  dash.calc('summary', {
+    inputs: ['shifts'],
+    title: '每人統計',
+    description: '從逐日班表加總每人的上班天數、時數、晚班、週末班與例休天數',
+    fn: (shifts) => {
+      const order = ['連', '晨', '瑤', '捷', '晏', '沐', '卉', '玲', '奕'];
+      const names = {};
+      return order.map((person) => {
+        const mine = shifts.filter((r) => r.person === person);
+        const work = mine.filter((r) => r.status === '上班');
+        return {
+          person,
+          name: names[person] || person,
+          role: mine.length ? mine[0].role : '',
+          location: [...new Set(work.map((r) => r.location))].sort().reverse().join('/'),
+          days: new Set(work.map((r) => r.date)).size,
+          hours: work.reduce((sum, r) => sum + Number(r.hours), 0),
+          late: work.filter((r) => Number(String(r.shift).split('-')[1]) >= 21.5).length,
+          weekend: new Set(work.filter((r) => r.weekday === '六' || r.weekday === '日').map((r) => r.date)).size,
+          off: mine.filter((r) => r.status === '例' || r.status === '休').length,
+        };
+      });
+    },
+  });
+
+  dash.calc('ptTotal', {
+    inputs: ['summary'],
+    title: 'PT 總時數',
+    description: '所有 PT 本月時數加總',
+    fn: (summary) => summary.filter((r) => r.role === 'PT').reduce((sum, r) => sum + r.hours, 0),
+  });
+
+  window.SS = {
+    colV: () => dash.colors[0],
+    colL: () => dash.colors[1],
+    t: (x) => { const h = Math.floor(x); return x - h ? h + ':30' : String(h); },
+    tFull: (x) => { const h = Math.floor(x); return h + ':' + (x - h ? '30' : '00'); },
+    span: (s) => String(s).split('-').map(Number),
+    short: (s) => { const [a, b] = SS.span(s); return SS.t(a) + '–\u200b' + SS.t(b); },
+    full: (s) => { const [a, b] = SS.span(s); return SS.tFull(a) + '–' + SS.tFull(b); },
+    code: (s) => ({ '10-18.5': '早', '13-21.5': '晚', '9.5-18': '日', '10-18': '日', '18.5-21.5': '夜', '10-13': '上', '10-14': '上', '14-21.5': '午' }[s] || SS.t(SS.span(s)[0])),
+    tint: (c, p) => 'color-mix(in srgb, ' + c + ' ' + p + '%, transparent)',
+    locName: { V: 'VIP活動中心', L: '圖書館' },
+    pick: (p) => {
+      window.ssPerson = p;
+      document.querySelectorAll('#ss-person').forEach((s) => { s.value = p; });
+      ['pstats', 'pcal', 'grid'].forEach((n) => dash.draw(n));
+    },
+    fail: (el, msg) => { const p = document.createElement('p'); p.className = 'ss-sub'; p.textContent = msg; el.replaceChildren(p); },
+  };
+
+  document.querySelectorAll('#ss-person').forEach((s) => {
+    s.value = window.ssPerson;
+    s.addEventListener('change', () => SS.pick(s.value));
+  });
+</script>
+<script>
+  dash.draw('swv', (el) => { el.style.background = SS.colV(); });
+  dash.draw('swl', (el) => { el.style.background = SS.colL(); });
+  dash.draw('base', (el) => { el.textContent = String(window.SS_BASE); });
+
+  dash.draw('lede', (el) => {
+    const s = dash.data('summary'), t = dash.data('ptTotal');
+    if (s.status === 'loading' || t.status === 'loading') { el.textContent = '—'; return; }
+    el.classList.remove('dash-skeleton');
+    if (s.status !== 'ok' || t.status !== 'ok') { el.textContent = s.status === 'error' ? '班表資料載入失敗。' : '—'; return; }
+    const ft = s.data.filter((r) => r.role === '正職');
+    const pt = s.data.filter((r) => r.role === 'PT').slice().sort((a, b) => b.hours - a.hours);
+    const add = (x) => el.append(document.createTextNode(x));
+    const mark = (x, attrs) => { const b = document.createElement('b'); b.textContent = x; Object.entries(attrs).forEach(([k, v]) => b.setAttribute(k, v)); el.append(b); };
+    el.replaceChildren();
+    if (ft.every((r) => r.hours === window.SS_BASE)) {
+      add('正職 ' + ft.length + ' 人都剛好排滿基本時數 ' + window.SS_BASE + ' 小時；');
+    } else {
+      add('正職時數：');
+      ft.forEach((r, i) => { add((i ? '、' : '') + r.name + ' '); mark(String(r.hours), { 'data-source': 'summary', 'data-field': 'hours', 'data-where': 'person=' + r.person }); add(' 小時'); });
+      add('（基本 ' + window.SS_BASE + '）；');
+    }
+    add('PT 共 '); mark(String(t.data), { 'data-source': 'ptTotal' }); add(' 小時');
+    if (pt.length) {
+      add('，最多的是 ' + pt[0].name + '（');
+      mark(String(pt[0].hours), { 'data-source': 'summary', 'data-field': 'hours', 'data-where': 'person=' + pt[0].person });
+      add(' 小時）');
+    }
+    add('。');
+  });
+
+  dash.draw('pstats', (el) => {
+    const s = dash.data('summary');
+    if (s.status === 'loading') return;
+    el.classList.remove('dash-skeleton');
+    if (s.status !== 'ok') { SS.fail(el, s.status === 'error' ? '統計載入失敗。' : '—'); return; }
+    const r = s.data.find((x) => x.person === window.ssPerson);
+    if (!r) { el.replaceChildren(); return; }
+    const items = [['days', '上班天數', '天'], ['hours', '本月時數', '小時'], ['late', '晚班（到 21:30）', '次'], ['weekend', '週末上班', '天']];
+    if (r.role === '正職') items.push(['off', '例／休', '天']);
+    el.replaceChildren(...items.map(([f, label, unit]) => {
+      const box = document.createElement('div'); box.className = 'ss-stat';
+      const num = document.createElement('div'); num.className = 'ss-num';
+      const v = document.createElement('span'); v.textContent = String(r[f]);
+      v.setAttribute('data-source', 'summary'); v.setAttribute('data-field', f); v.setAttribute('data-where', 'person=' + r.person);
+      num.append(v, document.createTextNode(' ' + unit));
+      const lb = document.createElement('div'); lb.className = 'ss-lbl';
+      lb.textContent = label + (f === 'hours' && r.role === '正職' ? '（基本 ' + window.SS_BASE + '）' : '');
+      box.append(num, lb);
+      return box;
+    }));
+  });
+
+  dash.draw('pcal', (el) => {
+    const d = dash.data('shifts');
+    if (d.status === 'loading') return;
+    el.classList.remove('dash-skeleton');
+    if (d.status !== 'ok') { SS.fail(el, d.status === 'error' ? '班表載入失敗。' : '—'); return; }
+    const rows = d.data.filter((r) => r.person === window.ssPerson);
+    const grid = document.createElement('div'); grid.className = 'ss-calgrid';
+    grid.setAttribute('role', 'table'); grid.setAttribute('aria-label', '1月個人月曆');
+    ['一', '二', '三', '四', '五', '六', '日'].forEach((w) => { const h = document.createElement('div'); h.className = 'ss-dow'; h.textContent = w; grid.append(h); });
+    const first = new Date(Date.UTC(2027, 0, 1)).getUTCDay(); // 0=Sun
+    const lead = (first + 6) % 7;
+    for (let i = 0; i < lead; i++) { const b = document.createElement('div'); b.className = 'ss-day ss-blank'; grid.append(b); }
+    for (let day = 1; day <= 31; day++) {
+      const cell = document.createElement('div'); cell.className = 'ss-day';
+      const wd = (lead + day - 1) % 7;
+      if (wd >= 5) cell.classList.add('ss-wkend');
+      const n = document.createElement('div'); n.className = 'ss-dnum'; n.textContent = String(day); cell.append(n);
+      rows.filter((r) => Number(r.day) === day).forEach((r) => {
+        if (r.status === '上班') {
+          const c = r.location === 'V' ? SS.colV() : SS.colL();
+          const chip = document.createElement('div'); chip.className = 'ss-chip';
+          chip.style.background = SS.tint(c, 22); chip.style.borderLeftColor = c;
+          const loc = document.createElement('i'); loc.textContent = r.location;
+          chip.append(loc, document.createTextNode(SS.short(r.shift)));
+          chip.setAttribute('aria-label', SS.locName[r.location] + ' ' + SS.full(r.shift));
+          cell.append(chip);
+        } else if (r.status) {
+          const o = document.createElement('div'); o.className = 'ss-offtxt'; o.textContent = r.status; cell.append(o);
+        }
+      });
+      grid.append(cell);
+    }
+    el.replaceChildren(grid);
+  });
+
+  dash.draw('bars', (el) => {
+    const s = dash.data('summary');
+    if (s.status === 'loading') return;
+    el.classList.remove('dash-skeleton');
+    if (s.status !== 'ok') { SS.fail(el, s.status === 'error' ? '時數載入失敗。' : '—'); return; }
+    const data = s.data, BASE = window.SS_BASE;
+    const W = Math.max(280, el.clientWidth), rowH = 28, top = 26, left = 64, right = 64;
+    const H = top + data.length * rowH + 8;
+    const x = d3.scaleLinear().domain([0, Math.max(BASE, d3.max(data, (r) => r.hours))]).range([left, W - right]);
+    const svg = d3.create('svg').attr('viewBox', [0, 0, W, H]).attr('height', H).attr('role', 'img')
+      .attr('aria-label', '每人本月時數：' + data.map((r) => r.name + ' ' + r.hours + ' 小時').join('、'));
+    svg.append('line').attr('x1', x(BASE)).attr('x2', x(BASE)).attr('y1', top - 6).attr('y2', H - 4)
+      .style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 3');
+    svg.append('text').attr('x', x(BASE)).attr('y', top - 10).attr('text-anchor', 'end').text('基本時數 ' + BASE);
+    const tip = document.createElement('div'); tip.className = 'ss-tip'; tip.hidden = true;
+    const g = svg.selectAll('g.r').data(data).join('g').attr('class', 'r').attr('transform', (r, i) => `translate(0,${top + i * rowH})`);
+    g.append('text').attr('x', left - 8).attr('y', rowH / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text((r) => r.name);
+    g.append('rect').attr('class', 'ss-bar').attr('x', left).attr('y', 4).attr('height', rowH - 8).attr('rx', 3)
+      .attr('width', (r) => Math.max(0, x(r.hours) - left))
+      .style('fill', (r) => (r.role === '正職' ? dash.colors[0] : dash.colors[1]))
+      .style('opacity', (r) => (r.person === window.ssPerson ? 1 : 0.75))
+      .on('pointermove', (ev, r) => {
+        tip.textContent = `${r.name}（${r.role}）：${r.hours} 小時，${r.days} 天`;
+        tip.hidden = false;
+        const [mx, my] = d3.pointer(ev, el);
+        tip.style.left = Math.min(mx + 12, el.clientWidth - tip.offsetWidth - 4) + 'px';
+        tip.style.top = (my - 34) + 'px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; })
+      .on('click', (ev, r) => SS.pick(r.person));
+    g.append('text').attr('class', 'ss-val').attr('x', (r) => x(r.hours) + 6).attr('y', rowH / 2).attr('dy', '0.35em')
+      .text((r) => r.hours + ' 小時');
+    el.replaceChildren(svg.node(), tip);
+  });
+
+  dash.draw('grid', (el) => {
+    const d = dash.data('shifts');
+    if (d.status === 'loading') return;
+    el.classList.remove('dash-skeleton');
+    if (d.status !== 'ok') { SS.fail(el, d.status === 'error' ? '班表載入失敗。' : '—'); return; }
+    const order = ['連', '晨', '瑤', '捷', '晏', '沐', '卉', '玲', '奕'];
+    const names = {};
+    const byKey = d3.group(d.data, (r) => r.person, (r) => Number(r.day));
+    const wdOf = {}; d.data.forEach((r) => { wdOf[Number(r.day)] = r.weekday; });
+    const grid = document.createElement('div'); grid.className = 'ss-mgrid';
+    const cellDiv = (cls, txt) => { const c = document.createElement('div'); c.className = cls; if (txt != null) c.textContent = txt; grid.append(c); return c; };
+    cellDiv('ss-mh ss-mn', '');
+    for (let day = 1; day <= 31; day++) {
+      const wk = wdOf[day] === '六' || wdOf[day] === '日';
+      cellDiv('ss-mh' + (wk ? ' ss-wk' : ''), day + '\n' + (wdOf[day] || '')).style.whiteSpace = 'pre';
+    }
+    const tip = document.createElement('div'); tip.className = 'ss-tip'; tip.hidden = true;
+    order.forEach((p, idx) => {
+      if (idx === 0 || idx === 3) cellDiv('ss-sep', idx === 0 ? '正職' : 'PT');
+      const on = p === window.ssPerson;
+      const nameCell = cellDiv('ss-mn' + (on ? ' ss-on' : ''));
+      const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = names[p] || p;
+      btn.addEventListener('click', () => { SS.pick(p); document.getElementById('person')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      nameCell.append(btn);
+      const mine = byKey.get(p) || new Map();
+      for (let day = 1; day <= 31; day++) {
+        const wk = wdOf[day] === '六' || wdOf[day] === '日';
+        const rs = mine.get(day) || [];
+        const work = rs.filter((r) => r.status === '上班');
+        const off = rs.find((r) => r.status === '例' || r.status === '休');
+        const c = cellDiv('ss-mc' + (wk ? ' ss-wk' : '') + (on ? ' ss-row-on' : '') + (off && !work.length ? ' ss-off' : ''));
+        if (work.length) {
+          const col = work[0].location === 'V' ? SS.colV() : SS.colL();
+          c.style.background = SS.tint(col, on ? 40 : 24);
+          c.textContent = work.map((r) => SS.code(r.shift)).join('+');
+          const info = `${names[p] || p}　1/${day}（${wdOf[day]}）` + work.map((r) => `　${r.location} ${SS.locName[r.location]} ${SS.full(r.shift)}`).join('');
+          c.setAttribute('aria-label', info);
+          c.addEventListener('pointerenter', () => {
+            tip.textContent = info; tip.hidden = false;
+            const left = c.offsetLeft + c.offsetWidth / 2 - tip.offsetWidth / 2;
+            tip.style.left = Math.max(el.scrollLeft + 2, Math.min(left, el.scrollLeft + el.clientWidth - tip.offsetWidth - 2)) + 'px';
+            tip.style.top = (c.offsetTop - tip.offsetHeight - 4) + 'px';
+          });
+          c.addEventListener('pointerleave', () => { tip.hidden = true; });
+        } else if (off) {
+          c.textContent = off.status;
+        }
+      }
+    });
+    el.replaceChildren(grid, tip);
+  });
+</script>
+<script>
+  dash.runAll();
+  let lastW = window.innerWidth;
+  window.addEventListener('resize', () => { if (window.innerWidth !== lastW) { lastW = window.innerWidth; dash.runAll(); } });
+</script>
+</body>
+</html>
